@@ -8,18 +8,40 @@ export const meta = {
     "Vessel tracking, terminal operations, drayage, and emissions, unified into one real-time system built for global logistics.",
 };
 
-// Component: Hero
+// Component: ProductHero (board comes from content/dashboard.js)
 export const hero = {
   title: "Platform",
   tag: "[ PLATFORM ]",
   text:
     "Vessel tracking, terminal operations, drayage, and emissions, unified into one real-time system built for global logistics.",
   actions: [{ label: "Book a demo", href: "/book-a-demo", variant: "primary" }],
-  media: {
-    type: "image",
-    src: "/RelaiImages/example4.png",
-    alt: "Relai platform architecture spanning vessel, terminal, yard, and road.",
+};
+
+// Component: BoardHero (hero candidate — board comes from content/dashboard.js).
+// Same structure as the homepage boardHero, carrying the product page's copy.
+export const boardHero = {
+  title: "Platform",
+  text:
+    "Vessel tracking, terminal operations, drayage, and emissions, unified into one real-time system built for global logistics.",
+  textMobile:
+    "Vessel, terminal, drayage, and emissions, unified into one real-time system.",
+  actions: [{ label: "Book a demo", href: "/book-a-demo", variant: "primary" }],
+  // Mobile-only strip anchored under the board so the lower half isn't empty.
+  trust: {
+    eyebrow: "Trusted across the port",
+    logos: ["MAERSK", "MSC", "ONE", "CMA CGM", "HAPAG"],
   },
+};
+
+// Component: CompositeHero (hero candidate — board comes from content/dashboard.js).
+// No media on purpose: the sceneless variant renders the plain light stage,
+// dark copy, standard CTA, and the default board skin (no footage, no glass).
+export const compositeHero = {
+  eyebrow: "[ PLATFORM ]",
+  title: "Platform",
+  text:
+    "Vessel tracking, terminal operations, drayage, and emissions, unified into one real-time system built for global logistics.",
+  cta: { label: "Book a demo", href: "/book-a-demo" },
 };
 
 // Component: TextSection

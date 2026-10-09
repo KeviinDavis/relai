@@ -30,29 +30,52 @@ function ArrowIcon({ className = "" }) {
 // states; the board layer paints above but is pointer-transparent outside the
 // mount, so the CTA stays clickable.
 export default function CompositeHero({ content, board }) {
-  const { eyebrow, title, cta, media } = content;
+  const { eyebrow, title, text, cta, media } = content;
+  // Content-driven scene: no media → sceneless variant. The stage stays the
+  // plain light surface, copy flips dark, and the frosted CTA/glass board
+  // give way to the standard primitives — those treatments only make sense
+  // over footage. The empty .frame still renders: Section's hero variant
+  // pins the FIRST CHILD as the background layer.
+  const hasScene = Boolean(media);
 
   return (
-    <Section variant="hero" className={`theme-light ${styles.stage}`}>
+    <Section
+      variant="hero"
+      className={`theme-light ${styles.stage} ${hasScene ? "" : styles.noScene}`}
+    >
       <div className={styles.frame}>
-        <HeroVideo className={styles.video} src={media.src} poster={media.poster} />
+        {hasScene && (
+          <HeroVideo className={styles.video} src={media.src} poster={media.poster} />
+        )}
       </div>
 
-      <Container className={`theme-dark ${styles.overlay}`}>
+      <Container className={`${hasScene ? "theme-dark" : "theme-light"} ${styles.overlay}`}>
         <div className={styles.lead}>
           {eyebrow && <Eyebrow className={styles.eyebrow}>{eyebrow}</Eyebrow>}
-          <h1 className={styles.title}>{title}</h1>
-          {cta && (
-            <Button href={cta.href} variant="solid" className={styles.cta}>
-              {cta.label}
-              <ArrowIcon />
-            </Button>
-          )}
+          <div className={styles.heading}>
+            <h1 className={styles.title}>{title}</h1>
+            {text && <p className={styles.sub}>{text}</p>}
+          </div>
+          {cta &&
+            (hasScene ? (
+              <Button href={cta.href} variant="solid" className={styles.cta}>
+                {cta.label}
+                <ArrowIcon />
+              </Button>
+            ) : (
+              <Button href={cta.href} variant="primary">
+                {cta.label}
+              </Button>
+            ))}
         </div>
       </Container>
 
       <BoardScaler className={styles.boardLayer} stageClassName={styles.boardMount}>
-        <Dashboard content={board} skin="glass" idBase="composite-board" />
+        <Dashboard
+          content={board}
+          skin={hasScene ? "glass" : undefined}
+          idBase="composite-board"
+        />
       </BoardScaler>
     </Section>
   );

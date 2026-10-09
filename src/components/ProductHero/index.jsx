@@ -16,11 +16,12 @@ import styles from "./ProductHero.module.css";
 // The floating nav pill from the reference is the site Header — RootLayout
 // owns that chrome; this hero only clears space under it.
 export default function ProductHero({ content, board }) {
-  const { title, text, actions = [] } = content;
+  const { title, tag, text, actions = [] } = content;
 
   return (
     <Section className={`theme-light ${styles.hero}`}>
       <Container className={styles.copy}>
+        {tag && <span className={styles.tag}>{tag}</span>}
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.sub}>{text}</p>
         <div className={styles.actions}>

@@ -56,6 +56,45 @@ Each component is a PascalCase folder with `index.jsx` (importable as
 
 _Newest first._
 
+### 2026-10-09 — Product page hero: swap image Hero for ProductHero + ops board
+
+The /product hero used the generic `Hero` with a stock warehouse screenshot
+(`example4.png`) showing a different brand's UI — misleading on a product page.
+Replaced it with `ProductHero` (compact centered copy over the live Relai ops
+board from `content/dashboard.js`), keeping the product page's own copy:
+"[ PLATFORM ]" tag, "Platform" headline, unified-system subhead, Book a demo CTA.
+`ProductHero` gained optional `tag` support (same code-tag idiom as `Hero`,
+centered to match its copy block; homepage content has no tag, so it's
+unaffected). Dropped the now-unused `media` field from the product `hero`
+content object. BoardHero and CompositeHero were then added as commented-out
+hero candidates on the page (homepage swap idiom), each with a product-copy
+content variant (`boardHero` / `compositeHero` in `content/product.js`) so no
+candidate shows homepage copy — the shared homepage/sandbox content files are
+untouched. CompositeHero gained an optional subhead slot (`text`, grouped
+tightly under the title) so the product candidate carries the positioning
+sentence; homepage content omits it and renders exactly as before. Mobile
+pass to mirror the live /product stack: copy-zone top clearance raised to
+~12rem so the tag never tucks behind the floating logo pill on light scroll,
+and the tag renders as plain code-tag text (chip border dropped) matching the
+live "[ PLATFORM ]" treatment. CompositeHero then gained a content-driven
+sceneless variant: when `content.media` is absent (as on /product) the stage
+is the plain light surface, copy flips dark via theme-light, the CTA is the
+standard primary Button (live's gray "Book a demo", no arrow), and the board
+drops the glass skin for the default one — footage-only devices (text-shadow,
+frosted chip/CTA, glass blur) are undone. Homepage/sandbox content keeps its
+video and renders unchanged. FINAL direction after review: the mounted hero
+is the original `Hero` (the live page's exact layout/type/button — tag,
+headline, aside text, gray CTA) with a new `board` prop that renders the ops
+board fit-to-width (BoardScaler idiom) in the media slot where the misleading
+image was. ProductHero/BoardHero/CompositeHero stay as commented candidates.
+Board sizing pass: fit-to-width shrank too fast below desktop, so the board
+now zooms in bands (×1.25 under 1024px, ×1.75 under 768px), bleeding off the
+right screen edge with wrapper height compensated so flow below is unaffected.
+In board mode the hero's CTAs also leave the aside for the title's row
+(beside the headline on mobile, bottom-right level with it on desktop) so the
+header is shorter and the board sits closer to the fold; heroes without a
+board keep the original aside layout.
+
 ### 2026-09-09 — Hero height: 100svh fix (CTA hidden behind phone URL bar)
 
 **What:** On real phones `100vh` measures the LARGEST viewport (URL bar

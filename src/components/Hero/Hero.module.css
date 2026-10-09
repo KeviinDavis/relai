@@ -138,6 +138,42 @@
   gap: var(--space-m);
 }
 
+/* ---- Inline CTAs (board mode) ----
+   The buttons leave the aside for the title's row so the header stays short
+   and the board pulls closer. Below 1024: heading left, CTAs beside it on
+   the title row, text below. Desktop re-places them bottom-right, level
+   with the title (see the 1024 block). */
+.ctasInline {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: flex-end;
+  gap: var(--space-m);
+}
+
+.inlineCtas {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.inlineCtas .headingCol {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.inlineCtas .ctasInline {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+}
+
+.inlineCtas .aside {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.inlineCtas .excerpt {
+  margin-bottom: 0; /* no CTAs below the text — that slot would be dead space */
+}
+
 .mediaContainer {
   padding-inline: var(--gutter-sm);  /* mobile: inset to match the header gutter */
 }
@@ -164,6 +200,67 @@
   object-fit: cover;
 }
 
+/* ---- Board in the media slot (board prop) ----
+   The scaler publishes --board-scale/--board-height; the fixed 1360 board
+   renders fit-to-width inside the same gutter frame the image media uses,
+   on every breakpoint. Until the scaler runs, the aspect-ratio approximates
+   the board's natural 1360×700 box so first paint reserves the space. */
+.boardRow {
+  /* Explicit width so the definite height can never drive the box through
+     aspect-ratio (block-flow would otherwise derive width from height →
+     scaler measures the shrunken box → feedback loop to a tiny board).
+     The ratio then only reserves height on first paint, before the scaler
+     publishes --board-height. */
+  width: 100%;
+  overflow: hidden;
+  aspect-ratio: 1360 / 700;
+  height: var(--board-height, auto);
+}
+
+.boardStage {
+  width: 85rem; /* 1360px — the board's fixed design width */
+  transform-origin: top left;
+  /* Pre-hydration fallback computes the same ratio in CSS (length division
+     via tan∘atan2); the measured value then takes over. */
+  transform: scale(var(--board-scale, calc(tan(atan2(100vw - 2 * var(--gutter-sm), 85rem)))));
+}
+
+/* Graduated board zoom — fit-to-width shrinks too fast below desktop, so the
+   board enlarges in bands and bleeds off the right screen edge instead (the
+   ProductHero trade: big and readable over small and complete). The
+   multiplier (×1.25 tablet, ×1.75 phone) is the tuning knob — raise it for a
+   bigger board / less of it visible; the aspect-ratio (1360 ÷ multiplier)
+   only reserves first-paint height. */
+@media (max-width: 1023px) {
+  .mediaContainer {
+    padding-right: 0; /* the bleed runs to the screen edge, not the gutter */
+  }
+
+  .boardRow {
+    aspect-ratio: 1088 / 700;
+    height: calc(var(--board-height) * 1.25);
+  }
+
+  .boardStage {
+    transform: scale(
+      calc(var(--board-scale, tan(atan2(100vw - var(--gutter-sm), 85rem))) * 1.25)
+    );
+  }
+}
+
+@media (max-width: 767px) {
+  .boardRow {
+    aspect-ratio: 777 / 700;
+    height: calc(var(--board-height) * 1.75);
+  }
+
+  .boardStage {
+    transform: scale(
+      calc(var(--board-scale, tan(atan2(100vw - var(--gutter-sm), 85rem))) * 1.75)
+    );
+  }
+}
+
 @media (min-width: 1024px) {
   .header {
     padding-inline: var(--gutter);
@@ -186,5 +283,28 @@
 
   .media {
     padding-bottom: var(--hero-media-pb-lg, 37.79%); /* desktop: wide banner */
+  }
+
+  /* Board mode: heading spans both rows on the left; text upper-right, CTAs
+     lower-right so the buttons sit level with the title's row. */
+  .inlineCtas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inlineCtas .headingCol {
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+
+  .inlineCtas .aside {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .inlineCtas .ctasInline {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: end;
+    justify-self: end;
   }
 }

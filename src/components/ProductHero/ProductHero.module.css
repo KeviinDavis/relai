@@ -40,6 +40,17 @@
   padding-top: 8.125rem; /* 130px — clears the fixed nav pill */
 }
 
+/* Optional code tag above the title — same idiom as Hero's "[ PLATFORM ]"
+   label, centered here because the whole copy block is centered. */
+.tag {
+  margin-bottom: 1rem;
+  font-family: var(--font-secondary);
+  font-size: var(--font-tagline);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-primary);
+}
+
 .title {
   margin: 0;
   /* 40px at 390 → 70px at 1440, then capped. */

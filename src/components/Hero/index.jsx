@@ -6,11 +6,16 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import Button from "@/components/Button";
 import Eyebrow from "@/components/Eyebrow";
+import Dashboard from "@/components/Dashboard";
+import BoardScaler from "@/components/BoardHero/BoardScaler";
 import styles from "./Hero.module.css";
 
 gsap.registerPlugin(useGSAP);
 
-export default function Hero({ content = {} }) {
+// `board` swaps the media slot's image/video for the live ops board
+// (content/dashboard.js), fit-to-width in the same gutter frame — the hero's
+// typography, structure, and entrance reveal are untouched.
+export default function Hero({ content = {}, board }) {
   const {
     eyebrow,
     title,
@@ -27,7 +32,10 @@ export default function Hero({ content = {} }) {
     animate = true,            // play the on-load entrance timeline
   } = content;
   const isDark = tone === "dark";
-  const hasAside = Boolean(text || actions.length);
+  // Board mode pulls the CTAs out of the aside onto the title's row, keeping
+  // the header short so the board sits closer to the fold.
+  const inlineCtas = Boolean(board && actions.length);
+  const hasAside = Boolean(text || (!inlineCtas && actions.length));
   const hasMeta = Boolean(meta.length || scrollIndicator);
   const figureStyle = mediaAspect ? { "--hero-media-pb-lg": mediaAspect } : undefined;
 
@@ -42,9 +50,10 @@ export default function Hero({ content = {} }) {
       const tagEl = root.querySelector("[data-hero-tag]");
       const titleEl = root.querySelector("[data-hero-title]");
       const asideEl = root.querySelector("[data-hero-aside]");
+      const ctasEl = root.querySelector("[data-hero-ctas]");
       const metaItems = [...root.querySelectorAll("[data-hero-meta] > *")];
       const mediaEl = root.querySelector("[data-hero-media]");
-      const supporting = [...metaItems, asideEl].filter(Boolean);
+      const supporting = [...metaItems, asideEl, ctasEl].filter(Boolean);
 
       const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
       if (eyebrowEl) tl.from(eyebrowEl, { y: 16, opacity: 0, duration: 0.6 }, 0);
@@ -74,7 +83,11 @@ export default function Hero({ content = {} }) {
 
   return (
     <section ref={scope} className={`${styles.hero} ${isDark ? styles.dark : ""}`}>
-      <div className={`${styles.header} ${hasAside ? styles.split : ""}`}>
+      <div
+        className={`${styles.header} ${hasAside ? styles.split : ""} ${
+          inlineCtas ? styles.inlineCtas : ""
+        }`}
+      >
         <div className={styles.headingCol}>
           {eyebrow && (
             <Eyebrow className={styles.eyebrow} variant={isDark ? "dark" : "default"}>
@@ -133,7 +146,7 @@ export default function Hero({ content = {} }) {
         {hasAside && (
           <div className={styles.aside} data-hero-aside>
             {text && <p className={styles.excerpt}>{text}</p>}
-            {actions.length > 0 && (
+            {!inlineCtas && actions.length > 0 && (
               <div className={styles.ctas}>
                 {actions.map((a) => (
                   <Button key={a.label} href={a.href} variant={a.variant || "primary"}>
@@ -144,9 +157,29 @@ export default function Hero({ content = {} }) {
             )}
           </div>
         )}
+
+        {inlineCtas && (
+          <div className={styles.ctasInline} data-hero-ctas>
+            {actions.map((a) => (
+              <Button key={a.label} href={a.href} variant={a.variant || "primary"}>
+                {a.label}
+              </Button>
+            ))}
+          </div>
+        )}
       </div>
 
-      {media && (
+      {board && (
+        <figure className={styles.mediaContainer}>
+          <div data-hero-media>
+            <BoardScaler className={styles.boardRow} stageClassName={styles.boardStage}>
+              <Dashboard content={board} idBase="hero-board" />
+            </BoardScaler>
+          </div>
+        </figure>
+      )}
+
+      {!board && media && (
         <figure className={styles.mediaContainer} style={figureStyle}>
           <div className={styles.media} data-hero-media>
             {media.type === "video" ? (

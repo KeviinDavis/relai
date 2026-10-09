@@ -26,7 +26,7 @@
    frame inset, round, and clip. (0,3,0) beats the primitive's (0,2,0). */
 .stage.stage > :first-child {
   inset: var(--hero-inset);
-  border-radius: var(--hero-frame-radius);
+  /* border-radius: var(--hero-frame-radius); */
   overflow: hidden;
   background-color: var(--color-bg-dark); /* pre-poster paint */
 }
@@ -69,6 +69,25 @@
   border-color: rgba(255, 255, 255, 0.4);
   font-size: 0.6875rem;
   letter-spacing: 0.16em;
+}
+
+/* Title + optional subhead couple tightly as one block; the .lead gap keeps
+   separating tag / heading / CTA at the reference's breathing distance. */
+.heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.sub {
+  margin: var(--space-l) 0 0;
+  max-width: 28rem;
+  font-size: var(--font-body);
+  line-height: 1.45;
+  /* Subhead ink over footage — local knob (BoardHero idiom); same no-scrim
+     legibility device as the title. */
+  color: rgba(255, 255, 255, 0.88);
+  text-shadow: 0 1px 20px rgba(0, 0, 0, 0.35);
 }
 
 .title {
@@ -162,8 +181,10 @@
     min-height: auto; /* drop the 100svh — hero is content-height now */
     overflow: hidden; /* clip the board's bleed inside its panel */
     /* Zero the desktop inset padding on the sides/bottom so the video panel
-       reaches the viewport edges (top keeps room for the nav). */
-    padding: calc(var(--nav-height) + var(--space-m)) 0 0;
+       reaches the viewport edges. Top mirrors the live stack's clearance:
+       the tag opens ~12rem below the viewport top (nav + breathing room),
+       so modest scroll never tucks it behind the floating logo pill. */
+    padding: calc(var(--nav-height) + 2 * var(--space-6xl)) 0 0;
   }
 
   /* Copy zone — top, on the clean bg. margin-bottom reserves the space the
@@ -187,15 +208,25 @@
   }
 
   /* Copy flips dark-on-light (it's no longer over footage). Per-element so the
-     Container's theme-dark stays intact for anything else. */
+     Container's theme-dark stays intact for anything else. The tag drops the
+     chip border and reads as plain code-tag text — the live stack's
+     "[ PLATFORM ]" treatment. */
   .lead .eyebrow {
     color: #141414;
     background-color: transparent;
-    border-color: rgba(0, 0, 0, 0.28);
+    border: 0;
+    padding: 0;
+    font-size: var(--font-tagline);
+    letter-spacing: 0.06em;
   }
 
   .title {
     color: #141414;
+    text-shadow: none;
+  }
+
+  .sub {
+    color: #2c2c2c; /* same subhead ink ProductHero uses on the light surface */
     text-shadow: none;
   }
 
@@ -259,4 +290,35 @@
     transform: scale(0.62);
     transform-origin: top left;
   }
+}
+
+/* ---------- Sceneless variant — content has no media ----------
+   The stage is the plain light surface on every breakpoint; the Container
+   swaps theme-dark → theme-light in the markup so token-driven ink flips
+   on its own. Only the footage-specific devices are undone here. Declared
+   LAST so the (0,2,0) first-child tie with the base/mobile rules resolves
+   to this background. */
+
+.noScene.noScene > :first-child {
+  background-color: transparent; /* no pre-poster paint — page surface shows */
+}
+
+.noScene .title {
+  text-shadow: none; /* the no-scrim legibility device — footage only */
+}
+
+.noScene .sub {
+  color: #2c2c2c; /* same subhead ink ProductHero uses on the light surface */
+  text-shadow: none;
+}
+
+/* Plain code-tag on the light surface — the live "[ PLATFORM ]" treatment;
+   the frosted chip only reads over footage. */
+.noScene .lead .eyebrow {
+  color: #141414;
+  background-color: transparent;
+  border: 0;
+  padding: 0;
+  font-size: var(--font-tagline);
+  letter-spacing: 0.06em;
 }
