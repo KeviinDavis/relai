@@ -66,12 +66,13 @@ export default function MobileMenu({ open, onClose, links = [], tagline }) {
           return;
         }
 
-        // Park the reveals BEFORE the timeline renders — a synchronous gsap.set
-        // (applied in this pre-paint layout effect) rather than a deferred
-        // tl.set(), so the link text never paints at its resting position for a
-        // frame before the panel unrolls. That one-frame flash is the bug.
-        gsap.set(anchors, { visibility: "visible", yPercent: -110 });
-        if (tagP) gsap.set(tagP, { visibility: "visible", yPercent: -110 });
+        // Park the reveals BEFORE the timeline renders, but leave them
+        // visibility:hidden (the CSS resting state). The timeline itself flips
+        // visibility at the drop mark, so there is NO window — React render,
+        // first-tick lag, or blur-layer jank included — where the link text can
+        // paint at its resting position before the panel unrolls.
+        gsap.set(anchors, { yPercent: -110 });
+        if (tagP) gsap.set(tagP, { yPercent: -110 });
 
         const tl = gsap.timeline();
         menuTl.current = tl;
@@ -81,7 +82,9 @@ export default function MobileMenu({ open, onClose, links = [], tagline }) {
           { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: "power3.inOut" },
           0
         );
-        // Links + tagline drop into their clip once the panel is moving.
+        // Links + tagline drop into their clip once the panel is moving — they
+        // only become visible at the same timeline position the drop starts.
+        tl.set(reveals, { visibility: "visible" }, 0.25);
         tl.to(
           anchors,
           { yPercent: 0, stagger: 0.03, duration: 0.55, ease: "power3.inOut" },
@@ -100,7 +103,7 @@ export default function MobileMenu({ open, onClose, links = [], tagline }) {
       if (!hasBeenOpened.current) return;
 
       if (reduce) {
-        gsap.set(bg, { clipPath: "inset(0% 0% 100% 0%)" });
+        gsap.set(bg, { clipPath: "inset(0% 0% 99.9% 0%)" });
         gsap.set(reveals, { visibility: "hidden" });
         return;
       }
@@ -113,10 +116,11 @@ export default function MobileMenu({ open, onClose, links = [], tagline }) {
         { yPercent: -110, stagger: 0.02, duration: 0.3, ease: "power2.in" },
         "-=0.2"
       );
-      // Panel rolls back up into the nav.
+      // Panel rolls back up into the nav — to the same hairline resting clip
+      // the CSS starts with, so the blur layer stays alive between opens.
       tl.to(
         bg,
-        { clipPath: "inset(0% 0% 100% 0%)", duration: 0.5, ease: "power3.inOut" },
+        { clipPath: "inset(0% 0% 99.9% 0%)", duration: 0.5, ease: "power3.inOut" },
         "-=0.15"
       );
       tl.set(anchors, { visibility: "hidden" });

@@ -56,6 +56,27 @@ Each component is a PascalCase folder with `index.jsx` (importable as
 
 _Newest first._
 
+### 2026-12-09 — Mobile bug fixes: menu first-open flash + hero gutter asymmetry
+
+- **MobileMenu first-open flash.** The nav links could flash before the frost
+  panel unrolled, but only on the first open after a page load. Two causes, two
+  fixes: (1) the links' `visibility` was flipped pre-paint by a `gsap.set`
+  before the timeline moved anything — the reveal is now timeline-owned
+  (`tl.set` at the 0.25s drop mark), so no frame can ever paint a link at rest;
+  (2) the full-viewport `backdrop-blur` compositing layer was only created on
+  first open, janking the first frames — the resting clip-path now leaves a
+  hairline strip (`inset(0 0 99.9% 0)`, imperceptible at the top edge) so the
+  layer stays alive from page load. Chose `99.9%` over `calc(100% - 1px)` so
+  GSAP's open/close clip values keep matching number structures and tween
+  smoothly.
+- **Hero mobile gutters (About/Mission).** The Product board's intentional
+  right-edge bleed (`padding-right: 0` below 1024px) lived on the shared
+  `.mediaContainer`, so image/video heroes also lost their right gutter (left
+  16px, right flush). Scoped the bleed to a new `.boardMedia` modifier applied
+  only in board mode — no new prop or component split, since the existing
+  `board` prop already encodes the difference. About/Mission are symmetric
+  again; the Product board still bleeds.
+
 ### 2026-10-09 — Product page hero: swap image Hero for ProductHero + ops board
 
 The /product hero used the generic `Hero` with a stock warehouse screenshot
