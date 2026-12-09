@@ -93,26 +93,6 @@
   color: var(--light);
 }
 
-/* Overlaid on the full-bleed image; panel color (light/dark) carries through here */
-.caption {
-  position: absolute;
-  top: 5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1;
-  display: block;
-  width: 100%;
-  padding: 0 1.5rem;
-  font-size: 0.8125rem;
-  letter-spacing: 0.08em;
-  line-height: 1.6;
-  text-transform: uppercase;
-}
-
-.captionLine {
-  display: block;
-}
-
 .image {
   position: absolute;
   inset: 0;
@@ -246,15 +226,7 @@
   }
 
   .imageBlock {
-    padding: 5rem 1.5rem;
     border-right: 0;
-  }
-
-  .caption {
-    position: static;
-    transform: none;
-    padding: 0;
-    margin-bottom: 3rem;
   }
 
   .contentBlock {
@@ -269,7 +241,7 @@
   .imageMobile {
     display: block;
     width: 100%;
-    border-radius: 0.5rem;
+    height: auto;
   }
 
   .seam {

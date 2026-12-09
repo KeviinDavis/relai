@@ -4,10 +4,9 @@ import { useRef } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
 import styles from "./styles.module.css";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export default function ServicesDeck({
   services = [],
@@ -23,7 +22,6 @@ export default function ServicesDeck({
       const section = sectionRef.current;
       if (!section || !services.length) return;
 
-      const splits = [];
       const mm = gsap.matchMedia();
 
       mm.add("(min-width: 768px)", () => {
@@ -31,15 +29,8 @@ export default function ServicesDeck({
         const contents = items.map((item) => item.querySelector("[data-content]"));
 
         // One paused entrance timeline per panel: seam draw + plus spin,
-        // caption word de-blur, capability rule draws.
+        // capability rule draws.
         const entrances = items.map((item) => {
-          const words = [];
-          item.querySelectorAll("[data-caption-line]").forEach((line) => {
-            const split = new SplitText(line, { type: "words" });
-            splits.push(split);
-            words.push(...split.words);
-          });
-
           const tl = gsap.timeline({ paused: true });
           tl.fromTo(
             item.querySelector("[data-seam-line]"),
@@ -52,19 +43,6 @@ export default function ServicesDeck({
               { rotation: 0 },
               { rotation: 360, duration: 1.2, ease: "power3.out", immediateRender: true },
               0
-            )
-            .fromTo(
-              words,
-              { autoAlpha: 0, filter: "blur(12px)" },
-              {
-                autoAlpha: 1,
-                filter: "blur(0px)",
-                duration: 0.7,
-                stagger: 0.06,
-                ease: "power2.out",
-                immediateRender: true,
-              },
-              0.1
             )
             .fromTo(
               item.querySelectorAll("[data-rule]"),
@@ -129,11 +107,6 @@ export default function ServicesDeck({
           onEnter: () => setPlayed(0, true, false),
           onLeaveBack: () => setPlayed(0, false, false),
         });
-
-        return () => {
-          splits.forEach((s) => s.revert());
-          splits.length = 0;
-        };
       });
     },
     { scope: sectionRef, dependencies: [services, transitionLength], revertOnUpdate: true }
@@ -143,7 +116,6 @@ export default function ServicesDeck({
     <section className={styles.deck} ref={sectionRef}>
       <div className={styles.list}>
         {services.map((service, i) => {
-          const captionLines = String(service.caption ?? "").split("\n");
           return (
             <article className={styles.item} data-item key={service.title ?? i}>
               <div className={styles.seam} aria-hidden="true">
@@ -164,13 +136,6 @@ export default function ServicesDeck({
                 <div
                   className={`${styles.imageBlock} ${service.dark ? styles.dark : ""}`}
                 >
-                  <span className={styles.caption}>
-                    {captionLines.map((line, li) => (
-                      <span className={styles.captionLine} data-caption-line key={li}>
-                        {line}
-                      </span>
-                    ))}
-                  </span>
                   {service.image?.src && (
                     <img
                       className={styles.image}
@@ -179,10 +144,10 @@ export default function ServicesDeck({
                       loading="lazy"
                     />
                   )}
-                  {service.image?.srcMobile && (
+                  {(service.image?.srcMobile || service.image?.src) && (
                     <img
                       className={styles.imageMobile}
-                      src={service.image.srcMobile}
+                      src={service.image.srcMobile ?? service.image.src}
                       alt={service.image.alt ?? service.title}
                       loading="lazy"
                     />
