@@ -170,7 +170,7 @@ export default function Hero({ content = {}, board }) {
       </div>
 
       {board && (
-        <figure className={styles.mediaContainer}>
+        <figure className={`${styles.mediaContainer} ${styles.boardMedia}`}>
           <div data-hero-media>
             <BoardScaler className={styles.boardRow} stageClassName={styles.boardStage}>
               <Dashboard content={board} idBase="hero-board" />

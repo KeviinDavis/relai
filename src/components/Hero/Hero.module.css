@@ -232,7 +232,8 @@
    bigger board / less of it visible; the aspect-ratio (1360 ÷ multiplier)
    only reserves first-paint height. */
 @media (max-width: 1023px) {
-  .mediaContainer {
+  /* Board mode only — image/video heroes (About/Mission) keep both gutters. */
+  .boardMedia {
     padding-right: 0; /* the bleed runs to the screen edge, not the gutter */
   }
 
