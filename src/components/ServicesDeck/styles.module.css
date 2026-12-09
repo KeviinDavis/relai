@@ -231,7 +231,17 @@
 
   .contentBlock {
     display: block;
-    padding: 4rem 1.5rem 5rem;
+    padding: 4rem 1.5rem 1.5rem;
+  }
+
+  .titleBlock {
+    margin-bottom: 1.5rem;
+  }
+
+  /* Each capability label sits just above its rule; the next item's
+     top padding carries the spacing between rows. */
+  .infoItem {
+    padding: 1rem 0 0.25rem;
   }
 
   .image {
