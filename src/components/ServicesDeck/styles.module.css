@@ -71,9 +71,9 @@
 
 /* --- Left half: captioned image on alternating panel --- */
 .imageBlock {
+  position: relative;
   width: 50%;
   height: 100%;
-  padding: 5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -82,6 +82,7 @@
   border-right: 1px solid var(--hairline);
   background: var(--white);
   color: var(--ink-soft);
+  overflow: hidden;
 }
 
 /* Alternating dark left columns (Relai surface token) — the contrast between a
@@ -92,9 +93,16 @@
   color: var(--light);
 }
 
+/* Overlaid on the full-bleed image; panel color (light/dark) carries through here */
 .caption {
+  position: absolute;
+  top: 5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
   display: block;
-  margin-bottom: 3rem;
+  width: 100%;
+  padding: 0 1.5rem;
   font-size: 0.8125rem;
   letter-spacing: 0.08em;
   line-height: 1.6;
@@ -106,11 +114,11 @@
 }
 
 .image {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-width: 44rem;
-  height: auto;
-  border-radius: 0.5rem;
+  height: 100%;
+  object-fit: cover;
 }
 
 .imageMobile {
@@ -240,6 +248,13 @@
   .imageBlock {
     padding: 5rem 1.5rem;
     border-right: 0;
+  }
+
+  .caption {
+    position: static;
+    transform: none;
+    padding: 0;
+    margin-bottom: 3rem;
   }
 
   .contentBlock {
